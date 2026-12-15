@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { closed, closure } from "@/lib/closure";
 import { nav, site } from "@/lib/site";
 import { Container } from "@/components/ui/Section";
 import { Logo } from "./Logo";
@@ -48,7 +49,9 @@ export function Footer() {
             </h2>
             <ul className="mt-4 space-y-2.5 text-sm text-cream/80">
               <li>{site.city}</li>
-              <li>{site.hours}</li>
+              {/* The opening hours are the one line in the footer that is a
+                  lie while the kitchen is shut. */}
+              <li>{closed() ? closure.eyebrow : site.hours}</li>
               <li>
                 <a
                   href={`tel:${site.phone.replace(/[^\d+]/g, "")}`}

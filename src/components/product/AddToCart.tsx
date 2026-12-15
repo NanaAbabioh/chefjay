@@ -3,6 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/components/cart/CartProvider";
+import { ClosedNote } from "@/components/site/Closed";
+import { closed } from "@/lib/closure";
 import { money } from "@/lib/format";
 import { Button } from "@/components/ui/Button";
 import type { Size } from "@/lib/catalog";
@@ -69,6 +71,13 @@ export function AddToCart({ slug, sizes }: { slug: string; sizes: Size[] }) {
       </fieldset>
       )}
 
+      {/* Shut: the sizes and their prices stay — this page is the closest
+          thing the shop has to a shelf — and everything that would put one in
+          a basket goes. */}
+      {closed() ? (
+        <ClosedNote className="mt-6" />
+      ) : (
+      <>
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <div className="flex items-center rounded-full border border-bark/20">
           <button
@@ -112,6 +121,8 @@ export function AddToCart({ slug, sizes }: { slug: string; sizes: Size[] }) {
             Review and order →
           </Link>
         </p>
+      )}
+      </>
       )}
     </div>
   );

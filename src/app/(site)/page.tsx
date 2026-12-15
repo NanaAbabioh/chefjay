@@ -2,7 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { Band, Container, Seal, SectionHead } from "@/components/ui/Section";
 import { ArrowLink, ButtonLink } from "@/components/ui/Button";
+import { ClosedBand } from "@/components/site/Closed";
 import { PromoGate } from "@/components/site/Promo";
+import { closed } from "@/lib/closure";
 import { Window } from "@/components/site/PromoMarks";
 import { Testimonial } from "@/components/site/Testimonial";
 import { ShippedClip } from "@/components/site/ShippedClip";
@@ -71,8 +73,12 @@ export default function Home() {
             {/* Stacked on phones. A fit-content grid sizes both to the wider
                 label, so they match without stretching across the screen. */}
             <div className="mt-auto grid w-fit gap-3 pt-10 sm:mt-0 sm:flex sm:w-auto sm:flex-row sm:flex-wrap sm:pt-8">
+              {/* The verb goes while the kitchen is shut. Both pages are
+                  still worth reading — prices and packages are all there —
+                  but a button that says "order" and lands on a closed sign
+                  spends someone's attention and gives nothing back. */}
               <ButtonLink href="/shop" size="lg">
-                Shop the fridge
+                {closed() ? "See the fridge" : "Shop the fridge"}
               </ButtonLink>
               <ButtonLink
                 href="/events"
@@ -80,79 +86,73 @@ export default function Home() {
                 variant="outline"
                 className="bg-cream/70 backdrop-blur-sm sm:bg-transparent sm:backdrop-blur-none"
               >
-                Order for an event
+                {closed() ? "Event packages" : "Order for an event"}
               </ButtonLink>
             </div>
           </div>
         </Container>
       </section>
 
-      {/* The offer. Lives between the hero and the two paths so it is the
-          first thing after the headline, and disappears on its own when the
-          dates run out. */}
+      {/* The band between the hero and the two paths — the first thing after
+          the headline. The closure holds it while we are shut; otherwise it
+          is the offer's, which disappears on its own when the dates run out.
+          The two are never both true. */}
+      {closed() ? (
+        <ClosedBand />
+      ) : (
       <PromoGate>
         <Band tone="sand">
           <Container>
-            {/* The bird carries the offer here the same way it does on its
-                own page. A photograph of a drink would only say that we sell
-                drinks; the turkey says which fortnight this is, and the card
-                is the door through to the rest of it. */}
+            {/* Type and two figures, no artwork. The Thanksgiving bird that
+                used to sit here went out with its page; whatever runs next
+                brings its own picture or does without one, and the band
+                works either way. */}
             <div className="overflow-hidden rounded-card bg-cream">
-              <div className="grid items-center gap-6 p-7 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-12 sm:p-14">
-                <div>
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                    <Window />
-                    <p className="text-sm font-bold uppercase tracking-[0.18em] text-clay sm:text-base">
-                      {promo.eyebrow}
-                    </p>
-                  </div>
-                  <h2 className="mt-4 font-display text-4xl font-semibold leading-[0.95] sm:text-5xl">
-                    {promo.heading}
-                  </h2>
-
-                  {/* The two numbers in place of the paragraph that used to
-                      describe them. Someone passing the home page is reading
-                      four words, not four lines. */}
-                  <dl className="mt-6 grid max-w-md gap-4 sm:grid-cols-2">
-                    <div>
-                      <dt className="font-display text-4xl font-semibold leading-none text-clay sm:text-5xl">
-                        {promo.mealDiscountPercent}% off
-                      </dt>
-                      <dd className="mt-2 text-base text-bark-soft">
-                        all food — pans and event quotes
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="font-display text-4xl font-semibold leading-none text-clay sm:text-5xl">
-                        4th free
-                      </dt>
-                      <dd className="mt-2 text-base text-bark-soft">
-                        buy three drinks, any flavour
-                      </dd>
-                    </div>
-                  </dl>
-
-                  <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
-                    <ButtonLink href={promo.href} size="lg">
-                      See the Thanksgiving special
-                    </ButtonLink>
-                    <ArrowLink href="/shop">Shop the fridge</ArrowLink>
-                  </div>
+              <div className="p-7 sm:p-14">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <Window />
+                  <p className="text-sm font-bold uppercase tracking-[0.18em] text-clay sm:text-base">
+                    {promo.eyebrow}
+                  </p>
                 </div>
+                <h2 className="mt-4 font-display text-4xl font-semibold leading-[0.95] sm:text-5xl">
+                  {promo.heading}
+                </h2>
 
-                <Image
-                  src="/images/turkey-cartoon.webp"
-                  alt=""
-                  width={647}
-                  height={965}
-                  sizes="(min-width: 640px) 17rem, 11rem"
-                  className="nod order-first mx-auto w-44 sm:order-none sm:w-[17rem]"
-                />
+                {/* The two numbers in place of the paragraph that used to
+                    describe them. Someone passing the home page is reading
+                    four words, not four lines. */}
+                <dl className="mt-6 grid max-w-md gap-4 sm:grid-cols-2">
+                  <div>
+                    <dt className="font-display text-4xl font-semibold leading-none text-clay sm:text-5xl">
+                      {promo.mealDiscountPercent}% off
+                    </dt>
+                    <dd className="mt-2 text-base text-bark-soft">
+                      all food — pans and event quotes
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="font-display text-4xl font-semibold leading-none text-clay sm:text-5xl">
+                      4th free
+                    </dt>
+                    <dd className="mt-2 text-base text-bark-soft">
+                      buy three drinks, any flavour
+                    </dd>
+                  </div>
+                </dl>
+
+                <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+                  <ButtonLink href={promo.href} size="lg">
+                    Shop the fridge
+                  </ButtonLink>
+                  <ArrowLink href="/kpataashie">See the kitchen</ArrowLink>
+                </div>
               </div>
             </div>
           </Container>
         </Band>
       </PromoGate>
+      )}
 
       {/* Two paths */}
       <Band tone="shell">

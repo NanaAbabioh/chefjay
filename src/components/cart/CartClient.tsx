@@ -14,6 +14,8 @@ import {
   zones,
   type Zone,
 } from "@/lib/cart";
+import { ClosedNote } from "@/components/site/Closed";
+import { closed } from "@/lib/closure";
 import { promo, promoActive } from "@/lib/promo";
 import { money } from "@/lib/format";
 import { site } from "@/lib/site";
@@ -88,6 +90,21 @@ export function CartClient() {
   }
 
   if (resolved.length === 0) {
+    // Empty and shut. Three buttons inviting someone to fill it would be the
+    // wrong answer to a cart they cannot submit.
+    if (closed()) {
+      return (
+        <div className="mx-auto max-w-2xl py-10">
+          <ClosedNote detail />
+          <div className="mt-8 text-center">
+            <ButtonLink href="/shop" variant="outline">
+              See the fridge
+            </ButtonLink>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="py-16 text-center">
         <h2 className="font-display text-3xl font-semibold">Your cart is empty.</h2>
@@ -105,104 +122,122 @@ export function CartClient() {
     );
   }
 
-  return (
-    <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-start">
-      {/* Lines */}
-      <div>
-        <ul className="divide-y divide-bark/10 border-y border-bark/10">
-          {resolved.map((l) => (
-            <li key={`${l.slug}:${l.sizeId}`} className="flex gap-4 py-5">
-              {/* A pan is sold off a typographic menu and has no photograph,
-                  so its tile carries the size instead — which is the thing
-                  worth checking twice on a food order anyway. */}
-              <div className="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-shell">
-                {l.image ? (
-                  <Image
-                    src={l.image}
-                    alt=""
-                    fill
-                    sizes="80px"
-                    className="object-cover"
-                  />
-                ) : (
-                  <span className="px-1 text-center text-xs font-semibold uppercase leading-tight tracking-[0.12em] text-bark-faint">
-                    {l.volume}
-                  </span>
-                )}
+  /* The basket itself, lifted out of the return: the shut layout shows the
+     same lines beside a notice instead of beside the form, and a cart is not
+     a thing to have two copies of in one file. */
+  const basket = (
+    <div>
+      <ul className="divide-y divide-bark/10 border-y border-bark/10">
+        {resolved.map((l) => (
+          <li key={`${l.slug}:${l.sizeId}`} className="flex gap-4 py-5">
+            {/* A pan is sold off a typographic menu and has no photograph,
+                so its tile carries the size instead — which is the thing
+                worth checking twice on a food order anyway. */}
+            <div className="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-shell">
+              {l.image ? (
+                <Image
+                  src={l.image}
+                  alt=""
+                  fill
+                  sizes="80px"
+                  className="object-cover"
+                />
+              ) : (
+                <span className="px-1 text-center text-xs font-semibold uppercase leading-tight tracking-[0.12em] text-bark-faint">
+                  {l.volume}
+                </span>
+              )}
+            </div>
+
+            <div className="flex flex-1 flex-col gap-2">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h3 className="font-display text-lg font-semibold leading-tight">
+                    {l.category === "drink" ? (
+                      <Link href={`/shop/${l.slug}`} className="hover:text-clay">
+                        {l.name}
+                      </Link>
+                    ) : (
+                      l.name
+                    )}
+                  </h3>
+                  <p className="text-sm text-bark-faint">
+                    {l.volume} · {money(l.unitCents)} each
+                  </p>
+                </div>
+                <span className="font-semibold">{money(l.lineCents)}</span>
               </div>
 
-              <div className="flex flex-1 flex-col gap-2">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <h3 className="font-display text-lg font-semibold leading-tight">
-                      {l.category === "drink" ? (
-                        <Link href={`/shop/${l.slug}`} className="hover:text-clay">
-                          {l.name}
-                        </Link>
-                      ) : (
-                        l.name
-                      )}
-                    </h3>
-                    <p className="text-sm text-bark-faint">
-                      {l.volume} · {money(l.unitCents)} each
-                    </p>
-                  </div>
-                  <span className="font-semibold">{money(l.lineCents)}</span>
-                </div>
-
-                <div className="flex items-center gap-4">
-                  <div className="flex items-center rounded-full border border-bark/20">
-                    <button
-                      type="button"
-                      onClick={() => setQty(l.slug, l.sizeId, l.qty - 1)}
-                      className="inline-flex h-10 w-10 items-center justify-center leading-none"
-                      aria-label={`Fewer ${l.name}`}
-                    >
-                      −
-                    </button>
-                    <span className="min-w-6 text-center text-sm font-semibold">
-                      {l.qty}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setQty(l.slug, l.sizeId, l.qty + 1)}
-                      className="inline-flex h-10 w-10 items-center justify-center leading-none"
-                      aria-label={`More ${l.name}`}
-                    >
-                      +
-                    </button>
-                  </div>
+              <div className="flex items-center gap-4">
+                <div className="flex items-center rounded-full border border-bark/20">
                   <button
                     type="button"
-                    onClick={() => remove(l.slug, l.sizeId)}
-                    className="text-sm text-bark-faint underline underline-offset-4 hover:text-clay"
+                    onClick={() => setQty(l.slug, l.sizeId, l.qty - 1)}
+                    className="inline-flex h-10 w-10 items-center justify-center leading-none"
+                    aria-label={`Fewer ${l.name}`}
                   >
-                    Remove
+                    −
+                  </button>
+                  <span className="min-w-6 text-center text-sm font-semibold">
+                    {l.qty}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setQty(l.slug, l.sizeId, l.qty + 1)}
+                    className="inline-flex h-10 w-10 items-center justify-center leading-none"
+                    aria-label={`More ${l.name}`}
+                  >
+                    +
                   </button>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => remove(l.slug, l.sizeId)}
+                  className="text-sm text-bark-faint underline underline-offset-4 hover:text-clay"
+                >
+                  Remove
+                </button>
               </div>
-            </li>
-          ))}
-        </ul>
+            </div>
+          </li>
+        ))}
+      </ul>
 
-        <div className="mt-6 flex items-center justify-between">
-          <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm font-semibold text-bark-soft">
-            <Link href="/shop" className="underline underline-offset-4">
-              ← Keep shopping
-            </Link>
-            <Link href="/kpataashie" className="underline underline-offset-4">
-              Add a pan
-            </Link>
-          </div>
-          {promoActive() && bottlesToFree < promo.bottlesPerFree && (
-            <p className="text-sm font-semibold text-clay">
-              {bottlesToFree === 1
-                ? "Add one more bottle for free."
-                : `Add ${bottlesToFree} more bottles and one is free.`}
-            </p>
-          )}
+      <div className="mt-6 flex items-center justify-between">
+        <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm font-semibold text-bark-soft">
+          <Link href="/shop" className="underline underline-offset-4">
+            ← Keep shopping
+          </Link>
+          <Link href="/kpataashie" className="underline underline-offset-4">
+            {closed() ? "See the kitchen" : "Add a pan"}
+          </Link>
         </div>
+        {promoActive() && bottlesToFree < promo.bottlesPerFree && (
+          <p className="text-sm font-semibold text-clay">
+            {bottlesToFree === 1
+              ? "Add one more bottle for free."
+              : `Add ${bottlesToFree} more bottles and one is free.`}
+          </p>
+        )}
       </div>
+    </div>
+  );
+
+  // Shut. The lines stay rather than being cleared — a basket filled before
+  // the break is the customer's, and emptying it for them would lose what
+  // they picked — but there is nowhere to send it.
+  if (closed()) {
+    return (
+      <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-start">
+        {basket}
+        <ClosedNote detail />
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-start">
+      {basket}
 
       {/* Details + submit */}
       <form

@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { eventPackages } from "@/lib/catalog";
+import { ClosedNote } from "@/components/site/Closed";
+import { closed } from "@/lib/closure";
 import { EventQuoteForm } from "./EventQuoteForm";
 
 export function EventsPlanner() {
@@ -76,8 +78,16 @@ export function EventsPlanner() {
         })}
       </div>
 
+      {/* The packages above stay readable while we are shut — an event is
+          planned weeks out and this is the page someone reads first — but a
+          quote request books the kitchen for a date, so the form goes with
+          the orders. */}
       <div id="quote" className="mt-16 scroll-mt-24">
-        <EventQuoteForm selectedPackage={selected} onPackageChange={setSelected} />
+        {closed() ? (
+          <ClosedNote detail />
+        ) : (
+          <EventQuoteForm selectedPackage={selected} onPackageChange={setSelected} />
+        )}
       </div>
     </>
   );

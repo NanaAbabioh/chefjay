@@ -32,6 +32,13 @@ and where business details live.
   bottles only; the percentage comes off food only. `discounts()` keeps them
   itemised all the way to the WhatsApp message, because a single netted figure
   tells neither the customer nor the kitchen where the money went.
+- **Closed is one flag, and the server enforces it.** `closedForHolidays` in
+  `src/lib/closure.ts` takes the ordering off every page *and* makes
+  `submitOrder` and `submitQuote` refuse. Never do only the first: a cached
+  page or a direct call would still book work the kitchen cannot do. Anything
+  that commits the kitchen to a date — an order, an event quote, a standing
+  subscription — goes behind it; anything that only informs — prices, the
+  menu, the packages, the phone number — stays.
 - **`className` on `ui/Field` components applies to the wrapper, not the
   control.** Passing layout classes is safe; the input keeps its own styling.
 - **Product imagery lives in `public/images/<slug>.jpg`** and is referenced by

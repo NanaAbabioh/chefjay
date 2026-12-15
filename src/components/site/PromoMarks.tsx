@@ -3,9 +3,10 @@ import { promo } from "@/lib/promo";
 /**
  * The two marks every promotion is said with: the number and the dates.
  *
- * Deliberately outside `site/thanksgiving/`, which is written to be deleted.
- * Neither of these knows what the offer is for — they read the figure and the
- * window out of `promo.ts` — so the next promotion inherits them.
+ * Deliberately outside the seasonal page's own folder, which is written to be
+ * deleted when the season ends — as the Thanksgiving one was. Neither of
+ * these knows what the offer is for: they read the figure and the window out
+ * of `promo.ts`, so the next promotion inherits them.
  */
 
 /**

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useCart } from "@/components/cart/CartProvider";
+import { closed } from "@/lib/closure";
 import { money } from "@/lib/format";
 import type { Size } from "@/lib/catalog";
 
@@ -24,8 +25,27 @@ const pill = (active: boolean) =>
  * and how big — so where the sizes carry a `with` the control grows a second
  * row. Both rows still resolve to a single `sizeId`, because that is all the
  * cart stores.
+ *
+ * While the business is shut the choices stay and the button goes. The list
+ * is still worth reading — someone planning a party in January wants to know
+ * what a half pan with goat costs — so the pickers keep working and the price
+ * follows them as plain text. Not a greyed-out button: a disabled control
+ * invites the tap it is about to refuse.
+ *
+ * `priced` says the list around this one already prints every price for the
+ * product. It changes nothing while we are open; while we are shut it is the
+ * difference between a control that reveals a figure and one that repeats a
+ * figure printed two lines above it.
  */
-export function QuickAdd({ slug, sizes }: { slug: string; sizes: Size[] }) {
+export function QuickAdd({
+  slug,
+  sizes,
+  priced = false,
+}: {
+  slug: string;
+  sizes: Size[];
+  priced?: boolean;
+}) {
   const { add } = useCart();
   const [sizeId, setSizeId] = useState(sizes[0].id);
   const [added, setAdded] = useState(false);
@@ -42,7 +62,11 @@ export function QuickAdd({ slug, sizes }: { slug: string; sizes: Size[] }) {
     if (next) setSizeId(next.id);
   };
 
-  const button = (
+  const action = closed() ? (
+    <p className="text-sm font-semibold tabular-nums text-bark-faint">
+      {money(size.priceCents)}
+    </p>
+  ) : (
     <button
       type="button"
       onClick={() => {
@@ -57,6 +81,10 @@ export function QuickAdd({ slug, sizes }: { slug: string; sizes: Size[] }) {
       {added ? "Added ✓" : `Add ${money(size.priceCents)}`}
     </button>
   );
+
+  // Nothing left to say. One size has one price, already printed above; and
+  // a list that prints them all has said everything this control could.
+  if (closed() && (priced || sizes.length === 1)) return null;
 
   // One axis: the picker sits inline with the button, as it does on a bottle.
   if (proteins.length === 1) {
@@ -82,7 +110,7 @@ export function QuickAdd({ slug, sizes }: { slug: string; sizes: Size[] }) {
             ))}
           </div>
         )}
-        {button}
+        {action}
       </div>
     );
   }
@@ -137,7 +165,7 @@ export function QuickAdd({ slug, sizes }: { slug: string; sizes: Size[] }) {
         </div>
       </Row>
 
-      <div className="mt-0.5">{button}</div>
+      <div className="mt-0.5">{action}</div>
     </div>
   );
 }

@@ -74,6 +74,25 @@ Products, sizes, prices and event packages.
 Delivery is priced by the band the customer picks — `zones` in
 `src/lib/cart.ts`. One fee per order, whatever is in the basket.
 
+### `src/lib/closure.ts` — open or shut
+
+One line closes the whole site:
+
+```ts
+export const closedForHolidays: boolean = true;
+```
+
+While it is `true` the bar above the header carries the closure, the home page
+leads with it, every Add button and both order forms are gone, and
+`submitOrder` and `submitQuote` refuse anything that reaches them anyway — a
+page left open in a browser from before the break cannot slip an order
+through. Prices, photographs, the menu and the event packages all stay
+readable, because someone planning January still wants to see them.
+
+Set it to `false` and deploy to reopen. Nothing else changes, and nothing is
+left telling a customer you are away. The copy — the heading, the sentence
+about not having a date, the line pointing at Instagram — is in the same file.
+
 The running offer lives in `src/lib/promo.ts`: a free nth bottle and a
 percentage off food. Both are worked out in `discounts()` in
 `src/lib/cart.ts` and recomputed on the server in `submitOrder`, so a cart

@@ -3,11 +3,13 @@ import Image from "next/image";
 import { PromoGate } from "@/components/site/Promo";
 import { Offer, Window } from "@/components/site/PromoMarks";
 import { CartLink } from "@/components/cart/CartLink";
+import { ClosedNote } from "@/components/site/Closed";
 import { PanList } from "@/components/product/PanList";
 import { QuickAdd } from "@/components/product/QuickAdd";
 import { Container, SectionHead } from "@/components/ui/Section";
 import { ArrowLink, ButtonLink } from "@/components/ui/Button";
 import { desserts, kpataashieMenu, kpataashieNotes } from "@/lib/catalog";
+import { closed } from "@/lib/closure";
 import { money } from "@/lib/format";
 import { promo } from "@/lib/promo";
 import { site } from "@/lib/site";
@@ -53,7 +55,7 @@ export default function KpataashiePage() {
           </p>
           <p className="mt-4 max-w-md text-lg text-cream/80">
             Jollof, fried rice and goat soups, cooked to order. Priced by the
-            pan, ordered right here.
+            pan{closed() ? "." : ", ordered right here."}
           </p>
         </Container>
       </section>
@@ -67,7 +69,7 @@ export default function KpataashiePage() {
             <p className="text-base text-bark-soft">
               Comes off every pan in your cart. Orders close{" "}
               {promo.ordersClose}.{" "}
-              <ArrowLink href={promo.href}>See the Thanksgiving special</ArrowLink>
+              <ArrowLink href={promo.href}>See the offer</ArrowLink>
             </p>
           </Container>
         </div>
@@ -116,7 +118,7 @@ export default function KpataashiePage() {
         <div className="mt-16 border-t border-bark/10 pt-10">
           <SectionHead
             eyebrow="By the pan"
-            title="Build your order."
+            title={closed() ? "The price list." : "Build your order."}
             aside={
               <PromoGate>
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -156,7 +158,7 @@ export default function KpataashiePage() {
                   </div>
                   <p className="mt-1 text-base text-bark-faint">{item.blurb}</p>
                   <div className="mt-4">
-                    <QuickAdd slug={item.slug} sizes={item.sizes} />
+                    <QuickAdd slug={item.slug} sizes={item.sizes} priced />
                   </div>
                 </li>
               ))}
@@ -165,22 +167,30 @@ export default function KpataashiePage() {
 
           <p className="mt-8 text-base text-bark-faint">
             Anything not listed — indomie, gɔbɛ, the peppered goat — is quoted
-            when you message. So is tilapia, veal or mackerel in place of a
-            protein above.
+            {closed() ? " when we are back" : " when you message"}. So is
+            tilapia, veal or mackerel in place of a protein above.
           </p>
         </div>
+
+        {/* While we are shut the notice sits above what is left of the row:
+            the WhatsApp handoff was an order path and goes with the rest, and
+            the number stays because a closed kitchen still answers questions
+            about January. */}
+        {closed() && <ClosedNote detail className="mt-10" />}
 
         {/* The cart link appears only once something is in it. Everything
             else here is for the orders a price list cannot close. */}
         <div className="mt-10 flex flex-wrap items-center gap-3">
           <CartLink />
-          <ButtonLink
-            href={whatsappUrl(`Hi ${site.owner}, I'd like to order from Kpataashie.`)}
-            variant="outline"
-            size="lg"
-          >
-            Order on WhatsApp
-          </ButtonLink>
+          {!closed() && (
+            <ButtonLink
+              href={whatsappUrl(`Hi ${site.owner}, I'd like to order from Kpataashie.`)}
+              variant="outline"
+              size="lg"
+            >
+              Order on WhatsApp
+            </ButtonLink>
+          )}
           <a
             href={`tel:${site.phone.replace(/[^\d+]/g, "")}`}
             className="inline-flex min-h-11 items-center rounded-full border border-bark/40 px-6 font-semibold hover:bg-bark/5"

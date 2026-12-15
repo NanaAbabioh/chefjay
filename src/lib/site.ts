@@ -53,8 +53,8 @@ export const site = {
 
 export const nav = [
   { href: "/", label: "Home" },
-  // Seasonal. Goes out with the page it points at — see src/lib/promo.ts.
-  { href: "/thanksgiving", label: "Thanksgiving" },
+  // A seasonal page goes here while it runs, and goes out with it. The
+  // Thanksgiving one is in the git history if its shape is ever wanted again.
   { href: "/shop", label: "Shop" },
   { href: "/subscribe", label: "Subscribe" },
   { href: "/events", label: "Events & Bulk" },

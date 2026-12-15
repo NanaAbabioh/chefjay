@@ -4,6 +4,7 @@ import { useState } from "react";
 import { money } from "@/lib/format";
 import { site } from "@/lib/site";
 import { whatsappUrl } from "@/lib/order";
+import { closed } from "@/lib/closure";
 import {
   bands,
   bottlesIn,
@@ -114,19 +115,31 @@ export function SubscribePicker() {
                 tell us which flavours when we confirm.
               </p>
             </div>
-            <ButtonLink
-              href={whatsappUrl(
-                `Hi ${site.owner}, I'd like to start a monthly subscription.\n\n` +
-                  subscriptionSummary(band, chosen, ""),
-              )}
-              size="lg"
-            >
-              Start on WhatsApp
-            </ButtonLink>
+            {/* A subscription starts the kitchen on a standing delivery, so
+                it waits with everything else. The plans and their prices stay
+                on the page — this is the thing worth deciding over a holiday
+                and starting the week we are back. */}
+            {closed() ? (
+              <p className="text-base font-semibold text-bark-faint">
+                Starts when we reopen
+              </p>
+            ) : (
+              <ButtonLink
+                href={whatsappUrl(
+                  `Hi ${site.owner}, I'd like to start a monthly subscription.\n\n` +
+                    subscriptionSummary(band, chosen, ""),
+                )}
+                size="lg"
+              >
+                Start on WhatsApp
+              </ButtonLink>
+            )}
           </div>
         ) : (
           <p className="text-base text-bark-faint">
-            Pick a rhythm above and we&rsquo;ll set it up by message.
+            {closed()
+              ? "Pick a rhythm above. We set it up by message when we reopen."
+              : "Pick a rhythm above and we’ll set it up by message."}
           </p>
         )}
       </div>

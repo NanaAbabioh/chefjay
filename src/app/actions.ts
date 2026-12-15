@@ -8,6 +8,7 @@ import {
   type CartLine,
 } from "@/lib/cart";
 import { eventPackages } from "@/lib/catalog";
+import { closed, closure } from "@/lib/closure";
 import { site } from "@/lib/site";
 import { saveOrder, saveQuote } from "@/lib/store";
 import {
@@ -82,6 +83,15 @@ export async function submitOrder(
   order: RetailOrder,
   lines: CartLine[],
 ): Promise<SubmitResult> {
+  // While the business is shut, no order is recorded. Every button and form
+  // that leads here is already gone from the pages, so nobody should reach
+  // this line — which is exactly why it is here: a page cached in a browser
+  // from before the closure, or anything posting at the action directly,
+  // still gets turned away rather than booking work the kitchen cannot do.
+  if (closed()) {
+    return { ok: false, error: closure.refusal };
+  }
+
   if (!order.name.trim() || !order.phone.trim()) {
     return { ok: false, error: "Please give us a name and a phone number." };
   }
@@ -130,6 +140,12 @@ export async function submitOrder(
 }
 
 export async function submitQuote(quote: EventQuote): Promise<SubmitResult> {
+  // Shut is shut. An event quote commits the kitchen to a date the same way
+  // an order does, so it is refused on the same flag.
+  if (closed()) {
+    return { ok: false, error: closure.refusal };
+  }
+
   if (!quote.name.trim() || !quote.phone.trim() || !quote.email.trim()) {
     return { ok: false, error: "Please give us a name, phone number and email." };
   }

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { ArrowLink } from "@/components/ui/Button";
+import { ClosedNote } from "@/components/site/Closed";
+import { closed } from "@/lib/closure";
 import { PromoGate } from "@/components/site/Promo";
 import { promo } from "@/lib/promo";
 import { Container, Eyebrow, Seal, SectionHead } from "@/components/ui/Section";
@@ -43,6 +45,11 @@ export default function ShopPage() {
             </span>
         </div>
       </div>
+
+      {/* Once, above everything. The bar at the top of the page has already
+          said it; a notice under each of the eleven cards would turn a closed
+          sign into wallpaper. */}
+      {closed() && <ClosedNote detail className="mt-10" />}
 
       <div className="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
         {shopProducts.map((p) => (

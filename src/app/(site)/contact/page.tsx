@@ -1,19 +1,29 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Container, Eyebrow } from "@/components/ui/Section";
+import { ClosedNote } from "@/components/site/Closed";
+import { closed, closure } from "@/lib/closure";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: `Reach ${site.name} by phone, WhatsApp or email. ${site.hours}.`,
+  description: `Reach ${site.name} by phone, WhatsApp or email. ${
+    closed() ? closure.eyebrow : site.hours
+  }.`,
 };
 
 const tel = site.phone.replace(/[^\d+]/g, "");
 
+/* Reachable while we are shut, but not promised the same speed. "Within the
+   hour" is a promise nobody is at the phone to keep over a holiday, and a
+   broken one costs more than a slow reply. Orders are refused whatever route
+   they arrive by — these are for questions. */
 const channels = [
   {
     label: "WhatsApp",
-    value: "Fastest — usually within the hour",
+    value: closed()
+      ? "For questions. Replies are slower while we are away"
+      : "Fastest — usually within the hour",
     href: `https://wa.me/${site.whatsapp}`,
     external: true,
   },
@@ -43,6 +53,8 @@ export default function ContactPage() {
           <p className="mt-5 text-lg text-bark-soft">
             No support queue. These reach the people who press the fruit.
           </p>
+
+          {closed() && <ClosedNote detail className="mt-8" />}
 
           <ul className="mt-10 space-y-3">
             {channels.map((c) => (
@@ -74,7 +86,9 @@ export default function ContactPage() {
           <dl className="mt-6 space-y-5 text-sm">
             <div>
               <dt className="font-semibold">Hours</dt>
-              <dd className="mt-1 text-bark-soft">{site.hours}</dd>
+              <dd className="mt-1 text-bark-soft">
+                {closed() ? closure.eyebrow : site.hours}
+              </dd>
             </div>
             <div>
               <dt className="font-semibold">Based in</dt>
@@ -101,7 +115,7 @@ export default function ContactPage() {
                 href="/events"
                 className="font-semibold text-clay underline underline-offset-4"
               >
-                Use the quote form
+                {closed() ? "See the event packages" : "Use the quote form"}
               </Link>
               .
             </p>

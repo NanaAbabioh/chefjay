@@ -3,6 +3,7 @@ import Image from "next/image";
 import { Container, SectionHead } from "@/components/ui/Section";
 import { ButtonLink } from "@/components/ui/Button";
 import { EventsPlanner } from "@/components/forms/EventsPlanner";
+import { closed } from "@/lib/closure";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -58,7 +59,7 @@ export default function EventsPage() {
           </h1>
           <div className="mt-8 flex flex-wrap gap-3">
             <ButtonLink href="#quote" variant="light" size="lg">
-              Get a quote
+              {closed() ? "See the packages" : "Get a quote"}
             </ButtonLink>
             <a
               href={`tel:${site.phone.replace(/[^\d+]/g, "")}`}

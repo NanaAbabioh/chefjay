@@ -50,7 +50,13 @@ export function PanList() {
                   </div>
                   <p className="mt-1 text-base text-bark-faint">{item.blurb}</p>
                   <div className="mt-4">
-                    <QuickAdd slug={item.slug} sizes={item.sizes} />
+                    {/* `priceLine` prints every price unless the sizes carry
+                        a protein, where it can only show the range. */}
+                    <QuickAdd
+                      slug={item.slug}
+                      sizes={item.sizes}
+                      priced={!item.sizes.some((s) => s.with)}
+                    />
                   </div>
                 </li>
               ))}

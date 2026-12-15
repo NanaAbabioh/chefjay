@@ -2,8 +2,8 @@
  * The offer currently running, in one place.
  *
  * Everything that mentions the promotion — the bar above the header, the
- * stamp on the shop page, the home page band, the Kpataashie note, the
- * Thanksgiving page, the cart total and the WhatsApp handoff — reads from
+ * stamp on the shop page, the home page band, the Kpataashie note, the cart
+ * total and the WhatsApp handoff — reads from
  * here. Changing the dates or pulling the offer is one edit, and nothing is
  * left advertising a promotion that ended.
  *
@@ -60,9 +60,6 @@ export const promo = {
    * without the date it is early against.
    */
   ordersClose: "Saturday 14 November",
-  /** The day it is all for. */
-  thanksgiving: "Thursday 26 November",
-
   /**
    * Where the offer is explained in full.
    *
@@ -71,7 +68,7 @@ export const promo = {
    * it is what keeps the header from competing with itself. An offer without
    * a page of its own can point this at /shop.
    */
-  href: "/thanksgiving",
+  href: "/shop",
 } as const;
 
 /** Today where the business trades, as YYYY-MM-DD. */
